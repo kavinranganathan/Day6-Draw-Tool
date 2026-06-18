@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="A tiny, fast Excalidraw-style whiteboard. Draw hand-drawn shapes, arrows, freehand, text and images on an infinite canvas." />
+<meta name="theme-color" content="#f8f9fb" />
+<title>DrawTool — a tiny Excalidraw</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ctext y='20' font-size='20'%3E%E2%9C%8F%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<!-- Toolbar -->
+<div class="toolbar" id="toolbar">
+  <button class="tool" id="lockBtn" title="Keep selected tool active after drawing (Q)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+  </button>
+  <div class="sep"></div>
+  <button class="tool" data-tool="hand" title="Hand — pan (H or Space)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+  </button>
+  <button class="tool" data-tool="select" title="Selection (V or 1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l7.5 18 2.5-7 7-2.5z"/></svg>
+    <span class="kbd">1</span>
+  </button>
+  <button class="tool" data-tool="rect" title="Rectangle (R or 2)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
+    <span class="kbd">2</span>
+  </button>
+  <button class="tool" data-tool="diamond" title="Diamond (D or 3)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 9-9 9-9-9z"/></svg>
+    <span class="kbd">3</span>
+  </button>
+  <button class="tool" data-tool="ellipse" title="Ellipse (O or 4)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="7"/></svg>
+    <span class="kbd">4</span>
+  </button>
+  <button class="tool" data-tool="arrow" title="Arrow (A or 5)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="20" x2="20" y2="4"/><path d="M20 10V4h-6"/></svg>
+    <span class="kbd">5</span>
+  </button>
+  <button class="tool" data-tool="line" title="Line (L or 6)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="20" x2="20" y2="4"/></svg>
+    <span class="kbd">6</span>
+  </button>
+  <button class="tool" data-tool="pen" title="Draw (P or 7)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+    <span class="kbd">7</span>
+  </button>
+  <button class="tool" data-tool="text" title="Text (T or 8)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6V4h16v2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="9" y1="20" x2="15" y2="20"/></svg>
+    <span class="kbd">8</span>
+  </button>
+  <button class="tool" data-tool="image" title="Insert image (9)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 16l-5-5L5 20"/></svg>
+    <span class="kbd">9</span>
+  </button>
+  <button class="tool" data-tool="eraser" title="Eraser (E or 0)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 5L10 19H5l-2-2z"/><line x1="7" y1="22" x2="22" y2="22"/></svg>
+    <span class="kbd">0</span>
+  </button>
+</div>
+
+<!-- Properties panel -->
+<div class="panel" id="panel">
+  <div class="group">
+    <h4>Stroke</h4>
+    <div class="swatches" id="strokeSwatches"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="color" id="strokeColor" value="#1d2939" />
+      <span class="muted-label">Custom</span>
+    </div>
+  </div>
+
+  <div class="group">
+    <h4>Background</h4>
+    <div class="swatches" id="fillSwatches"></div>
+    <div class="row" style="margin-top:8px">
+      <input type="color" id="fillColor" value="#ffc9c9" />
+      <span class="muted-label">Custom</span>
+    </div>
+  </div>
+
+  <div class="group">
+    <h4>Stroke width</h4>
+    <div class="seg" id="widthSeg">
+      <button data-w="2" title="Thin"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      <button data-w="4" class="active" title="Bold"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+      <button data-w="7" title="Extra bold"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <h4>Stroke style</h4>
+    <div class="seg" id="styleSeg">
+      <button data-style="solid" class="active" title="Solid"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <button data-style="dashed" title="Dashed"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4"/></svg></button>
+      <button data-style="dotted" title="Dotted"><svg viewBox="0 0 24 12"><line x1="3" y1="6" x2="21" y2="6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="0.1 4"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <h4>Sloppiness</h4>
+    <div class="seg" id="roughSeg">
+      <button data-rough="0" title="Architect"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7c4-1 14-1 18 0"/></svg></button>
+      <button data-rough="1" class="active" title="Artist"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7c3-3 6 2 9-1s6 2 9-1"/></svg></button>
+      <button data-rough="2" title="Cartoonist"><svg viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6c2-4 4 5 6 0s4 5 6 0 4 5 6 0"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group" id="edgesGroup">
+    <h4>Edges</h4>
+    <div class="seg" id="edgesSeg">
+      <button data-edges="sharp" title="Sharp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 18V6h12"/></svg></button>
+      <button data-edges="round" class="active" title="Round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 18v-6a6 6 0 0 1 6-6h6"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group" id="fontGroup" style="display:none">
+    <h4>Font</h4>
+    <div class="seg" id="fontFamilySeg">
+      <button data-font="hand" class="active" title="Hand-drawn" style="font-family:'Comic Sans MS','Segoe Print',cursive">Aa</button>
+      <button data-font="normal" title="Normal" style="font-family:Helvetica,Arial,sans-serif">Aa</button>
+      <button data-font="code" title="Code" style="font-family:Consolas,monospace">&lt;/&gt;</button>
+    </div>
+    <h4 style="margin-top:12px">Font size</h4>
+    <div class="seg" id="fontSeg">
+      <button data-size="16">S</button>
+      <button data-size="24" class="active">M</button>
+      <button data-size="36">L</button>
+      <button data-size="56">XL</button>
+    </div>
+    <h4 style="margin-top:12px">Align</h4>
+    <div class="seg" id="alignSeg">
+      <button data-align="left" class="active" title="Left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="14" y2="12"/><line x1="4" y1="17" x2="18" y2="17"/></svg></button>
+      <button data-align="center" title="Center"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="7" y1="12" x2="17" y2="12"/><line x1="5" y1="17" x2="19" y2="17"/></svg></button>
+      <button data-align="right" title="Right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="6" y1="17" x2="20" y2="17"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group">
+    <h4>Opacity</h4>
+    <div class="row"><input type="range" id="opacity" min="0" max="100" value="100" /></div>
+  </div>
+
+  <div class="group" id="layerGroup">
+    <h4>Layers</h4>
+    <div class="seg">
+      <button id="layerBack" title="Send to back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 11l5 4 5-4"/><line x1="4" y1="20" x2="20" y2="20"/></svg></button>
+      <button id="layerBackward" title="Send backward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v10M8 12l4 3 4-3"/></svg></button>
+      <button id="layerForward" title="Bring forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V9M8 12l4-3 4 3"/></svg></button>
+      <button id="layerFront" title="Bring to front"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V9M7 13l5-4 5 4"/><line x1="4" y1="4" x2="20" y2="4"/></svg></button>
+    </div>
+  </div>
+
+  <div class="group" id="actionGroup" style="margin-bottom:0">
+    <h4>Actions</h4>
+    <div class="seg">
+      <button id="dupBtn" title="Duplicate (⌘D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+      <button id="delBtn" title="Delete (⌫)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14"/></svg></button>
+      <button id="copyImgBtn" title="Copy to clipboard (PNG)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/><path d="M13 13l2 2 3.5-3.5"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="grp">
+    <button id="zoomOut" title="Zoom out">−</button>
+    <span class="zoomlevel" id="zoomLevel">100%</span>
+    <button id="zoomIn" title="Zoom in">+</button>
+  </div>
+  <div class="grp">
+    <button id="fit" title="Zoom to fit (Shift+1)">Fit</button>
+  </div>
+  <div class="grp">
+    <button id="undo" title="Undo (⌘Z)">Undo</button>
+    <button id="redo" title="Redo (⌘⇧Z)">Redo</button>
+  </div>
+  <div class="grp">
+    <button id="clear" title="Clear canvas">Clear</button>
+    <button id="export" title="Export PNG">Export</button>
+    <button id="save" title="Save .draw file">Save</button>
+    <button id="load" title="Open .draw file">Open</button>
+  </div>
+</div>
+
+<div class="hint">Right-click for menu · ⌘G group · drag handles to resize · Shift+1 fit · scroll pan · ⌘scroll zoom</div>
+
+<textarea id="textInput" spellcheck="false"></textarea>
+
+<script src="/app.js"></script>
+</body>
+</html>

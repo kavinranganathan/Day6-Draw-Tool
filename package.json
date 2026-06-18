@@ -1,0 +1,12 @@
+{
+  "name": "drawtool",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A tiny Excalidraw-style whiteboard — vanilla JS, zero dependencies, deploys static to Vercel.",
+  "scripts": {
+    "dev": "npx --yes serve .",
+    "start": "npx --yes serve ."
+  },
+  "keywords": ["canvas", "whiteboard", "drawing", "excalidraw", "static"],
+  "license": "MIT"
+}
