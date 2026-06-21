@@ -7,6 +7,15 @@
     "dev": "npx --yes serve .",
     "start": "npx --yes serve ."
   },
-  "keywords": ["canvas", "whiteboard", "drawing", "excalidraw", "static"],
-  "license": "MIT"
+  "keywords": [
+    "canvas",
+    "whiteboard",
+    "drawing",
+    "excalidraw",
+    "static"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
 }
